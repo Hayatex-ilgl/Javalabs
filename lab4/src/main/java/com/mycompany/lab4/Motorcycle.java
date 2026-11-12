@@ -1,10 +1,8 @@
 package com.mycompany.lab4;
 
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.Objects;
 
-public class Motorcycle implements Vehicle, Cloneable {
+public class Motorcycle extends AbstractVehicle implements Cloneable {
 
     // static, чтобы модель не хранила ссылку на внешний объект:
     // тогда клонирование и сериализация не тянут лишнее
@@ -233,62 +231,7 @@ public class Motorcycle implements Vehicle, Cloneable {
         return lastModified;
     }
 
-    // ==== методы из лабораторной работы №4 ====
-
-    @Override
-    public String toString() {
-
-        StringBuffer buffer = new StringBuffer();
-
-        buffer.append("Мотоцикл \"").append(brand).append("\"");
-        buffer.append(", моделей: ").append(size).append("\n");
-
-        Model current = head.next;
-
-        while (current != head) {
-            buffer.append("Модель: ").append(current.name);
-            buffer.append(", цена: ").append(current.price).append("\n");
-            current = current.next;
-        }
-
-        return buffer.toString();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-
-        if (!(obj instanceof Vehicle)) {
-            return false;
-        }
-
-        Vehicle other = (Vehicle) obj;
-
-        if (!Objects.equals(brand, other.getBrand())) {
-            return false;
-        }
-
-        return Arrays.equals(getModelNames(), other.getModelNames())
-                && Arrays.equals(getModelPrices(), other.getModelPrices());
-    }
-
-    @Override
-    public int hashCode() {
-
-        int result = Objects.hashCode(brand);
-
-        String[] names = getModelNames();
-        double[] prices = getModelPrices();
-
-        for (int i = 0; i < names.length; i++) {
-
-            result = 31 * result + names[i].hashCode();
-
-            long priceBits = Double.doubleToLongBits(prices[i]);
-            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
-        }
-
-        return result;
-    }
+    // ==== лабораторная работа №4: клонирование ====
 
     @Override
     public Object clone() throws CloneNotSupportedException {
@@ -320,5 +263,11 @@ public class Motorcycle implements Vehicle, Cloneable {
         copy.lastModified = System.currentTimeMillis();
 
         return copy;
+    }
+
+    // базовый класс не знает, как назвать этот класс в toString
+    @Override
+    protected String getTitle() {
+        return "Мотоцикл";
     }
 }
