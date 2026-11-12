@@ -117,9 +117,9 @@ public class Main {
 
             System.out.println("КЛОНИРОВАНИЕ");
 
-            Car carCopy = (Car) car.clone();
+            Car carCopy = car.clone();
 
-            Motorcycle motorcycleCopy = (Motorcycle) motorcycle.clone();
+            Motorcycle motorcycleCopy = motorcycle.clone();
 
             System.out.println("сравнение клонов с оригиналами (equals): "
                     + car.equals(carCopy) + " и " + motorcycle.equals(motorcycleCopy));
@@ -147,7 +147,7 @@ public class Main {
             System.out.println("ПРОГРАММА ЗАВЕРШЕНА");
 
         } catch (IOException | ClassNotFoundException | DuplicateModelNameException
-                | NoSuchModelNameException | CloneNotSupportedException e) {
+                | NoSuchModelNameException e) {
 
             System.out.println("Ошибка: " + e.getMessage());
         }

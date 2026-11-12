@@ -1,9 +1,8 @@
 package com.mycompany.lab4;
 import java.io.Serializable;
 import java.util.Arrays;
-import java.util.Objects;
 
-public class Car implements Vehicle, Cloneable {
+public class Car implements Vehicle {
 
     private String brand;
     private Model[] models;
@@ -233,50 +232,66 @@ public class Car implements Vehicle, Cloneable {
     @Override
     public boolean equals(Object obj) {
 
-        if (!(obj instanceof Vehicle)) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Car)) {
             return false;
         }
 
-        Vehicle other = (Vehicle) obj;
+        Car other = (Car) obj;
 
-        if (!Objects.equals(brand, other.getBrand())) {
+        if (!brand.equals(other.brand)) {
             return false;
         }
 
-        return Arrays.equals(getModelNames(), other.getModelNames())
-                && Arrays.equals(getModelPrices(), other.getModelPrices());
+        if (models.length != other.models.length) {
+            return false;
+        }
+
+        for (int i = 0; i < models.length; i++) {
+
+            if (!models[i].getName().equals(other.models[i].getName())) {
+                return false;
+            }
+
+            if (Double.compare(models[i].getPrice(), other.models[i].getPrice()) != 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override
     public int hashCode() {
 
-        int result = Objects.hashCode(brand);
+        int result = brand.hashCode();
 
-        String[] names = getModelNames();
-        double[] prices = getModelPrices();
-
-        for (int i = 0; i < names.length; i++) {
-
-            result = 31 * result + names[i].hashCode();
-
-            long priceBits = Double.doubleToLongBits(prices[i]);
-            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
+        for (Model model : models) {
+            result = 31 * result + model.getName().hashCode();
+            result = 31 * result + Double.hashCode(model.getPrice());
         }
 
         return result;
     }
 
     @Override
-    public Object clone() throws CloneNotSupportedException {
+    public Car clone() {
 
-        Car copy = (Car) super.clone();
+        try {
+            Car copy = (Car) super.clone();
 
-        copy.models = new Model[models.length];
+            copy.models = new Model[models.length];
 
-        for (int i = 0; i < models.length; i++) {
-            copy.models[i] = new Model(models[i].getName(), models[i].getPrice());
+            for (int i = 0; i < models.length; i++) {
+                copy.models[i] = new Model(models[i].getName(), models[i].getPrice());
+            }
+
+            return copy;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
         }
-
-        return copy;
     }
 }

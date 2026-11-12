@@ -1,10 +1,8 @@
 package com.mycompany.lab4;
 
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.Objects;
 
-public class Motorcycle implements Vehicle, Cloneable {
+public class Motorcycle implements Vehicle {
 
     private static class Model implements Serializable {
         String name = null;
@@ -253,66 +251,93 @@ public class Motorcycle implements Vehicle, Cloneable {
     @Override
     public boolean equals(Object obj) {
 
-        if (!(obj instanceof Vehicle)) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Motorcycle)) {
             return false;
         }
 
-        Vehicle other = (Vehicle) obj;
+        Motorcycle other = (Motorcycle) obj;
 
-        if (!Objects.equals(brand, other.getBrand())) {
+        if (!brand.equals(other.brand)) {
             return false;
         }
 
-        return Arrays.equals(getModelNames(), other.getModelNames())
-                && Arrays.equals(getModelPrices(), other.getModelPrices());
+        if (size != other.size) {
+            return false;
+        }
+
+        Model current = head.next;
+        Model otherCurrent = other.head.next;
+
+        while (current != head) {
+
+            if (!current.name.equals(otherCurrent.name)) {
+                return false;
+            }
+
+            if (Double.compare(current.price, otherCurrent.price) != 0) {
+                return false;
+            }
+
+            current = current.next;
+            otherCurrent = otherCurrent.next;
+        }
+
+        return true;
     }
 
     @Override
     public int hashCode() {
 
-        int result = Objects.hashCode(brand);
+        int result = brand.hashCode();
 
-        String[] names = getModelNames();
-        double[] prices = getModelPrices();
+        Model current = head.next;
 
-        for (int i = 0; i < names.length; i++) {
+        while (current != head) {
 
-            result = 31 * result + names[i].hashCode();
+            result = 31 * result + current.name.hashCode();
+            result = 31 * result + Double.hashCode(current.price);
 
-            long priceBits = Double.doubleToLongBits(prices[i]);
-            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
+            current = current.next;
         }
 
         return result;
     }
 
     @Override
-    public Object clone() throws CloneNotSupportedException {
+    public Motorcycle clone() {
 
-        Motorcycle copy = (Motorcycle) super.clone();
+        try {
+            Motorcycle copy = (Motorcycle) super.clone();
 
-        copy.head = new Model();
+            copy.head = new Model();
 
-        copy.head.next = copy.head;
-        copy.head.prev = copy.head;
+            copy.head.next = copy.head;
+            copy.head.prev = copy.head;
 
-        Model current = head.next;
+            Model current = head.next;
 
-        while (current != head) {
+            while (current != head) {
 
-            Model copyModel = new Model(current.name, current.price);
+                Model copyModel = new Model(current.name, current.price);
 
-            copyModel.prev = copy.head.prev;
-            copyModel.next = copy.head;
+                copyModel.prev = copy.head.prev;
+                copyModel.next = copy.head;
 
-            copy.head.prev.next = copyModel;
-            copy.head.prev = copyModel;
+                copy.head.prev.next = copyModel;
+                copy.head.prev = copyModel;
 
-            current = current.next;
+                current = current.next;
+            }
+
+            copy.lastModified = System.currentTimeMillis();
+
+            return copy;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
         }
-
-        copy.lastModified = System.currentTimeMillis();
-
-        return copy;
     }
 }

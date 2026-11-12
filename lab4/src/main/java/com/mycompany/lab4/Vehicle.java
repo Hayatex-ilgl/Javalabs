@@ -2,7 +2,7 @@ package com.mycompany.lab4;
 
 import java.io.Serializable;
 
-public interface Vehicle extends Serializable{
+public interface Vehicle extends Serializable, Cloneable {
     String getBrand();
 
     void setBrand(String brand);
@@ -27,4 +27,12 @@ public interface Vehicle extends Serializable{
             throws NoSuchModelNameException;
 
     int getSize();
+
+    String toString();
+
+    boolean equals(Object obj);
+
+    int hashCode();
+
+    Object clone();
 }
