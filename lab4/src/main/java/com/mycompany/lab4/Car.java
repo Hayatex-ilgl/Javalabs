@@ -1,8 +1,9 @@
 package com.mycompany.lab4;
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.Objects;
 
-public class Car extends Vehicle implements Cloneable {
+public class Car implements Vehicle, Cloneable {
 
     private String brand;
     private Model[] models;
@@ -214,6 +215,58 @@ public class Car extends Vehicle implements Cloneable {
     }
 
     @Override
+    public String toString() {
+
+        StringBuffer buffer = new StringBuffer();
+
+        buffer.append("Автомобиль \"").append(brand).append("\"");
+        buffer.append(", моделей: ").append(models.length).append("\n");
+
+        for (Model model : models) {
+            buffer.append("Модель: ").append(model.getName());
+            buffer.append(", цена: ").append(model.getPrice()).append("\n");
+        }
+
+        return buffer.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+
+        if (!(obj instanceof Vehicle)) {
+            return false;
+        }
+
+        Vehicle other = (Vehicle) obj;
+
+        if (!Objects.equals(brand, other.getBrand())) {
+            return false;
+        }
+
+        return Arrays.equals(getModelNames(), other.getModelNames())
+                && Arrays.equals(getModelPrices(), other.getModelPrices());
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = Objects.hashCode(brand);
+
+        String[] names = getModelNames();
+        double[] prices = getModelPrices();
+
+        for (int i = 0; i < names.length; i++) {
+
+            result = 31 * result + names[i].hashCode();
+
+            long priceBits = Double.doubleToLongBits(prices[i]);
+            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
+        }
+
+        return result;
+    }
+
+    @Override
     public Object clone() throws CloneNotSupportedException {
 
         Car copy = (Car) super.clone();
@@ -225,10 +278,5 @@ public class Car extends Vehicle implements Cloneable {
         }
 
         return copy;
-    }
-
-    @Override
-    public String getTitle() {
-        return "Автомобиль";
     }
 }

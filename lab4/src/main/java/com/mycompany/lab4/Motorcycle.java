@@ -1,8 +1,10 @@
 package com.mycompany.lab4;
 
 import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Objects;
 
-public class Motorcycle extends Vehicle implements Cloneable {
+public class Motorcycle implements Vehicle, Cloneable {
 
     private static class Model implements Serializable {
         String name = null;
@@ -230,6 +232,61 @@ public class Motorcycle extends Vehicle implements Cloneable {
     }
 
     @Override
+    public String toString() {
+
+        StringBuffer buffer = new StringBuffer();
+
+        buffer.append("Мотоцикл \"").append(brand).append("\"");
+        buffer.append(", моделей: ").append(size).append("\n");
+
+        Model current = head.next;
+
+        while (current != head) {
+            buffer.append("Модель: ").append(current.name);
+            buffer.append(", цена: ").append(current.price).append("\n");
+            current = current.next;
+        }
+
+        return buffer.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+
+        if (!(obj instanceof Vehicle)) {
+            return false;
+        }
+
+        Vehicle other = (Vehicle) obj;
+
+        if (!Objects.equals(brand, other.getBrand())) {
+            return false;
+        }
+
+        return Arrays.equals(getModelNames(), other.getModelNames())
+                && Arrays.equals(getModelPrices(), other.getModelPrices());
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = Objects.hashCode(brand);
+
+        String[] names = getModelNames();
+        double[] prices = getModelPrices();
+
+        for (int i = 0; i < names.length; i++) {
+
+            result = 31 * result + names[i].hashCode();
+
+            long priceBits = Double.doubleToLongBits(prices[i]);
+            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
+        }
+
+        return result;
+    }
+
+    @Override
     public Object clone() throws CloneNotSupportedException {
 
         Motorcycle copy = (Motorcycle) super.clone();
@@ -257,10 +314,5 @@ public class Motorcycle extends Vehicle implements Cloneable {
         copy.lastModified = System.currentTimeMillis();
 
         return copy;
-    }
-
-    @Override
-    public String getTitle() {
-        return "Мотоцикл";
     }
 }
