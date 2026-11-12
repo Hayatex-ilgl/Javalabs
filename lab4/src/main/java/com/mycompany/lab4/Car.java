@@ -2,7 +2,7 @@ package com.mycompany.lab4;
 import java.io.Serializable;
 import java.util.Arrays;
 
-public class Car extends AbstractVehicle implements Cloneable {
+public class Car implements Vehicle, Cloneable {
 
     private String brand;
     private Model[] models;
@@ -215,7 +215,26 @@ public class Car extends AbstractVehicle implements Cloneable {
         return models.length;
     }
 
-    // ==== лабораторная работа №4: клонирование ====
+    // ==== лабораторная работа №4: методы из класса Object ====
+
+    @Override
+    public boolean equals(Object obj) {
+
+        return obj instanceof Vehicle
+                && VehicleUtils.vehiclesEqual(this, (Vehicle) obj);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return VehicleUtils.vehicleHashCode(this);
+    }
+
+    @Override
+    public String toString() {
+
+        return VehicleUtils.vehicleToString(this, "Автомобиль");
+    }
 
     @Override
     public Object clone() throws CloneNotSupportedException {
@@ -230,11 +249,5 @@ public class Car extends AbstractVehicle implements Cloneable {
         }
 
         return copy;
-    }
-
-    // базовый класс не знает, как назвать этот класс в toString
-    @Override
-    protected String getTitle() {
-        return "Автомобиль";
     }
 }

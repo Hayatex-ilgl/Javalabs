@@ -2,7 +2,7 @@ package com.mycompany.lab4;
 
 import java.io.Serializable;
 
-public class Motorcycle extends AbstractVehicle implements Cloneable {
+public class Motorcycle implements Vehicle, Cloneable {
 
     // static, чтобы модель не хранила ссылку на внешний объект:
     // тогда клонирование и сериализация не тянут лишнее
@@ -231,7 +231,26 @@ public class Motorcycle extends AbstractVehicle implements Cloneable {
         return lastModified;
     }
 
-    // ==== лабораторная работа №4: клонирование ====
+    // ==== лабораторная работа №4: методы из класса Object ====
+
+    @Override
+    public boolean equals(Object obj) {
+
+        return obj instanceof Vehicle
+                && VehicleUtils.vehiclesEqual(this, (Vehicle) obj);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return VehicleUtils.vehicleHashCode(this);
+    }
+
+    @Override
+    public String toString() {
+
+        return VehicleUtils.vehicleToString(this, "Мотоцикл");
+    }
 
     @Override
     public Object clone() throws CloneNotSupportedException {
@@ -263,11 +282,5 @@ public class Motorcycle extends AbstractVehicle implements Cloneable {
         copy.lastModified = System.currentTimeMillis();
 
         return copy;
-    }
-
-    // базовый класс не знает, как назвать этот класс в toString
-    @Override
-    protected String getTitle() {
-        return "Мотоцикл";
     }
 }
