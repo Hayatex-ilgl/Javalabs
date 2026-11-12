@@ -5,112 +5,142 @@ import java.io.Serializable;
 public class Motorcycle implements Vehicle {
 
     private static class Model implements Serializable {
-        String name = null;
-        double price = Double.NaN;
-
-        Model prev = null;
-        Model next = null;
+        String _name = null;
+        double _price = Double.NaN;
+        Model _prev = null;
+        Model _next = null;
 
         Model(String name, double price) {
-            this.name = name;
-            this.price = price;
+            _name = name;
+            _price = price;
         }
 
         Model() {
         }
+
+        public String getName() {
+            return _name;
+        }
+
+        public void setName(String name) {
+            _name = name;
+        }
+
+        public double getPrice() {
+            return _price;
+        }
+
+        public void setPrice(double price) {
+            _price = price;
+        }
     }
 
-    private String brand;
-    private int size = 0;
-    private Model head;
-    private transient long lastModified;
+    private String _brand;
+    private int _size = 0;
+    private Model _head;
+    private transient long _lastModified;
 
     {
-        lastModified = System.currentTimeMillis();
+        _lastModified = System.currentTimeMillis();
     }
 
     public Motorcycle(String brand, int size)
             throws DuplicateModelNameException {
 
-        this.brand = brand;
+        _brand = brand;
+        _size = size;
+        _head = new Model();
 
-        head = new Model();
-
-        head.next = head;
-        head.prev = head;
+        _head._next = _head;
+        _head._prev = _head;
 
         for (int i = 0; i < size; i++) {
-            addModel("Model" + (i + 1), 14870 + i * 4300);
+            addModelInternal("Model" + (i + 1), 14870 + i * 4300);
         }
+
+        updateLastModified();
     }
 
     @Override
     public String getBrand() {
-        return brand;
+        return _brand;
     }
 
     @Override
     public void setBrand(String brand) {
-        this.brand = brand;
-        lastModified = System.currentTimeMillis();
+        _brand = brand;
+        updateLastModified();
     }
 
-    private Model findModel(String name) {
+    private void updateLastModified() {
+        _lastModified = System.currentTimeMillis();
+    }
 
-        Model current = head.next;
+    private void addModelInternal(String name, double price) {
+        Model newModel = new Model(name, price);
 
-        while (current != head) {
+        newModel._next = _head;
+        newModel._prev = _head._prev;
 
-            if (current.name.equals(name)) {
-                return current;
+        _head._prev._next = newModel;
+        _head._prev = newModel;
+    }
+
+    private boolean isModelExist(String name) {
+        Model current = _head._next;
+
+        while (current != _head) {
+            if (name.equals(current._name)) {
+                return true;
             }
-
-            current = current.next;
+            current = current._next;
         }
-
-        return null;
+        return false;
     }
-
 
     @Override
     public void setModelName(String oldName, String newName)
-        throws NoSuchModelNameException, DuplicateModelNameException {
+            throws NoSuchModelNameException, DuplicateModelNameException {
 
-    Model targetModel = null;
-    Model current = head.next;
-
-    while (current != head) {
-
-        if (current.name.equals(oldName)) {
-            targetModel = current;
+        if (oldName.equals(newName)) {
+            return;
         }
 
-        if (current.name.equals(newName)) {
-            throw new DuplicateModelNameException(
-                    "Модель с названием " + newName + " уже существует");
+        Model targetNode = null;
+        Model current = _head._next;
+
+        while (current != _head) {
+
+            if (newName.equals(current._name)) {
+                throw new DuplicateModelNameException(
+                        "Модель с названием " + newName + " уже существует");
+            }
+
+            if (oldName.equals(current._name)) {
+                targetNode = current;
+            }
+
+            current = current._next;
         }
 
-        current = current.next;
-    }
-
-    if (targetModel == null) {
-        throw new NoSuchModelNameException(
+        if (targetNode == null) {
+            throw new NoSuchModelNameException(
                     "Модель с названием " + oldName + " не существует");
+        }
+
+        targetNode._name = newName;
+        updateLastModified();
     }
 
-    targetModel.name = newName;
-}
-    
     @Override
     public String[] getModelNames() {
 
-        String[] names = new String[size];
+        String[] names = new String[_size];
+        Model current = _head._next;
 
-        Model current = head.next;
-
-        for (int i = 0; i < size; i++) {
-            names[i] = current.name;
-            current = current.next;
+        for (int i = 0; i < _size; i++) {
+            names[i] = current._name;
+            current = current._next;
         }
 
         return names;
@@ -120,15 +150,17 @@ public class Motorcycle implements Vehicle {
     public double getModelPrice(String name)
             throws NoSuchModelNameException {
 
-        Model model = findModel(name);
+        Model current = _head._next;
 
-        if (model == null) {
-            throw new NoSuchModelNameException(
-                    "Модель с названием " + name + " не существует"
-            );
+        while (current != _head) {
+            if (name.equals(current._name)) {
+                return current._price;
+            }
+            current = current._next;
         }
 
-        return model.price;
+        throw new NoSuchModelNameException(
+                "Модель с названием " + name + " не существует");
     }
 
     @Override
@@ -137,33 +169,33 @@ public class Motorcycle implements Vehicle {
 
         if (price < 0) {
             throw new ModelPriceOutOfBoundsException(
-                    "Цена не может быть отрицательной"
-            );
+                    "Цена не может быть отрицательной");
         }
 
-        Model model = findModel(name);
+        Model current = _head._next;
 
-        if (model == null) {
-            throw new NoSuchModelNameException(
-                    "Модель с названием " + name + " не существует"
-            );
+        while (current != _head) {
+            if (name.equals(current._name)) {
+                current._price = price;
+                updateLastModified();
+                return;
+            }
+            current = current._next;
         }
 
-        model.price = price;
-
-        lastModified = System.currentTimeMillis();
+        throw new NoSuchModelNameException(
+                "Модель с названием " + name + " не существует");
     }
 
     @Override
     public double[] getModelPrices() {
 
-        double[] prices = new double[size];
+        double[] prices = new double[_size];
+        Model current = _head._next;
 
-        Model current = head.next;
-
-        for (int i = 0; i < size; i++) {
-            prices[i] = current.price;
-            current = current.next;
+        for (int i = 0; i < _size; i++) {
+            prices[i] = current._price;
+            current = current._next;
         }
 
         return prices;
@@ -175,77 +207,73 @@ public class Motorcycle implements Vehicle {
 
         if (price < 0) {
             throw new ModelPriceOutOfBoundsException(
-                    "Цена не может быть отрицательной"
-            );
+                    "Цена не может быть отрицательной");
         }
 
-        if (findModel(name) != null) {
+        if (isModelExist(name)) {
             throw new DuplicateModelNameException(
-                    "Модель с названием " + name + " уже существует"
-            );
+                    "Модель с названием " + name + " уже существует");
         }
 
-        Model newModel = new Model(name, price);
-
-        Model last = head.prev;
-
-        newModel.next = head;
-        newModel.prev = last;
-
-        last.next = newModel;
-        head.prev = newModel;
-
-        size++;
-
-        lastModified = System.currentTimeMillis();
+        addModelInternal(name, price);
+        _size++;
+        updateLastModified();
     }
 
     @Override
     public void removeModel(String name)
             throws NoSuchModelNameException {
 
-        Model model = findModel(name);
+        Model current = _head._next;
 
-        if (model == null) {
-            throw new NoSuchModelNameException(
-                    "Модель с названием " + name + " не существует"
-            );
+        while (current != _head) {
+
+            if (name.equals(current._name)) {
+                current._prev._next = current._next;
+                current._next._prev = current._prev;
+
+                _size--;
+                updateLastModified();
+                return;
+            }
+
+            current = current._next;
         }
 
-        model.prev.next = model.next;
-        model.next.prev = model.prev;
-
-        size--;
-
-        lastModified = System.currentTimeMillis();
+        throw new NoSuchModelNameException(
+                "Модель с названием " + name + " не существует");
     }
-    
+
     @Override
     public int getSize() {
-        return size;
+        return _size;
     }
 
     public long getLastModified() {
-        return lastModified;
+        return _lastModified;
     }
 
     @Override
     public String toString() {
 
-        StringBuffer buffer = new StringBuffer();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Motorcycle{mark='").append(_brand).append("', lastModified=").append(_lastModified).append(", size=").append(_size).append(", models=[");
 
-        buffer.append("Мотоцикл \"").append(brand).append("\"");
-        buffer.append(", моделей: ").append(size).append("\n");
+        Model current = _head._next;
 
-        Model current = head.next;
+        while (current != _head) {
 
-        while (current != head) {
-            buffer.append("Модель: ").append(current.name);
-            buffer.append(", цена: ").append(current.price).append("\n");
-            current = current.next;
+            if (current._prev != _head) {
+                sb.append(", ");
+            }
+
+            sb.append("{name='").append(current.getName()).append("', price=").append(current.getPrice()).append("}");
+            current = current._next;
         }
 
-        return buffer.toString();
+        sb.append("]}");
+
+        return sb.toString();
     }
 
     @Override
@@ -261,29 +289,29 @@ public class Motorcycle implements Vehicle {
 
         Motorcycle other = (Motorcycle) obj;
 
-        if (!brand.equals(other.brand)) {
+        if (!_brand.equals(other._brand)) {
             return false;
         }
 
-        if (size != other.size) {
+        if (_size != other._size) {
             return false;
         }
 
-        Model current = head.next;
-        Model otherCurrent = other.head.next;
+        Model current = _head._next;
+        Model otherCurrent = other._head._next;
 
-        while (current != head) {
+        while (current != _head) {
 
-            if (!current.name.equals(otherCurrent.name)) {
+            if (!current._name.equals(otherCurrent._name)) {
                 return false;
             }
 
-            if (Double.compare(current.price, otherCurrent.price) != 0) {
+            if (Double.compare(current._price, otherCurrent._price) != 0) {
                 return false;
             }
 
-            current = current.next;
-            otherCurrent = otherCurrent.next;
+            current = current._next;
+            otherCurrent = otherCurrent._next;
         }
 
         return true;
@@ -292,16 +320,15 @@ public class Motorcycle implements Vehicle {
     @Override
     public int hashCode() {
 
-        int result = brand.hashCode();
+        int result = _brand.hashCode();
+        Model current = _head._next;
 
-        Model current = head.next;
+        while (current != _head) {
 
-        while (current != head) {
+            result = 31 * result + current._name.hashCode();
+            result = 31 * result + Double.hashCode(current._price);
 
-            result = 31 * result + current.name.hashCode();
-            result = 31 * result + Double.hashCode(current.price);
-
-            current = current.next;
+            current = current._next;
         }
 
         return result;
@@ -313,27 +340,16 @@ public class Motorcycle implements Vehicle {
         try {
             Motorcycle copy = (Motorcycle) super.clone();
 
-            copy.head = new Model();
+            copy._head = new Model();
+            copy._head._prev = copy._head;
+            copy._head._next = copy._head;
 
-            copy.head.next = copy.head;
-            copy.head.prev = copy.head;
+            Model current = _head._next;
 
-            Model current = head.next;
-
-            while (current != head) {
-
-                Model copyModel = new Model(current.name, current.price);
-
-                copyModel.prev = copy.head.prev;
-                copyModel.next = copy.head;
-
-                copy.head.prev.next = copyModel;
-                copy.head.prev = copyModel;
-
-                current = current.next;
+            while (current != _head) {
+                copy.addModelInternal(current._name, current._price);
+                current = current._next;
             }
-
-            copy.lastModified = System.currentTimeMillis();
 
             return copy;
         } catch (CloneNotSupportedException e) {

@@ -1,106 +1,110 @@
 package com.mycompany.lab4;
+
 import java.io.Serializable;
 import java.util.Arrays;
 
 public class Car implements Vehicle {
 
-    private String brand;
-    private Model[] models;
+    private String _brand;
+    private Model[] _models;
 
     public Car(String brand, int size)
             throws DuplicateModelNameException {
 
-        this.brand = brand;
-        this.models = new Model[size];
+        _brand = brand;
+        _models = new Model[size];
 
         for (int i = 0; i < size; i++) {
             String name = "Model" + (i + 1);
             double price = 15000 + i * 3000;
 
-            models[i] = new Model(name, price);
+            _models[i] = new Model(name, price);
         }
     }
 
     @Override
     public String getBrand() {
-        return brand;
+        return _brand;
     }
-    
+
     @Override
     public void setBrand(String brand) {
-        this.brand = brand;
+        _brand = brand;
     }
-    
+
     private static class Model implements Serializable {
 
-        private String name;
-        private double price;
+        private String _name;
+        private double _price;
 
         public Model(String name, double price) {
-            this.name = name;
-            this.price = price;
+            _name = name;
+            _price = price;
         }
 
         public String getName() {
-            return name;
+            return _name;
         }
 
         public void setName(String name) {
-            this.name = name;
+            _name = name;
         }
 
         public double getPrice() {
-            return price;
+            return _price;
         }
 
         public void setPrice(double price) {
-            this.price = price;
+            _price = price;
         }
     }
 
-    private Model findModel(String name) {
-        for (Model model : models) {
+    private boolean isModelExist(String name) {
+        for (Model model : _models) {
             if (model.getName().equals(name)) {
-                return model;
+                return true;
             }
         }
-
-        return null;
+        return false;
     }
-    
+
     @Override
-    public void setModelName(String oldName, String newName) 
+    public void setModelName(String oldName, String newName)
             throws NoSuchModelNameException, DuplicateModelNameException {
-        
+
+        if (oldName.equals(newName)) {
+            return;
+        }
+
         Model targetModel = null;
-        
-        for(Model model : models){
-            
-            if(model.getName().equals(oldName)){
+
+        for (Model model : _models) {
+
+            if (model.getName().equals(newName)) {
+                throw new DuplicateModelNameException(
+                        "Модель с названием " + newName + " уже существует");
+            }
+
+            if (model.getName().equals(oldName)) {
                 targetModel = model;
             }
-            
-            if(model.getName().equals(newName)){
-                throw new DuplicateModelNameException(
-                    "Модель с названием " + newName + " уже существует");
-            }
         }
-        
-        if(targetModel == null){
+
+        if (targetModel == null) {
             throw new NoSuchModelNameException(
                     "Модель с названием " + oldName + " не существует");
         }
-        
+
         targetModel.setName(newName);
     }
 
     @Override
     public String[] getModelNames() {
 
-        String[] names = new String[models.length];
+        String[] names = new String[_models.length];
 
-        for (int i = 0; i < models.length; i++) {
-            names[i] = models[i].getName();
+        for (int i = 0; i < _models.length; i++) {
+            names[i] = _models[i].getName();
         }
 
         return names;
@@ -110,15 +114,14 @@ public class Car implements Vehicle {
     public double getModelPrice(String name)
             throws NoSuchModelNameException {
 
-        Model model = findModel(name);
-
-        if (model == null) {
-            throw new NoSuchModelNameException(
-                    "Модель " + name + " не существует"
-            );
+        for (Model model : _models) {
+            if (model.getName().equals(name)) {
+                return model.getPrice();
+            }
         }
 
-        return model.getPrice();
+        throw new NoSuchModelNameException(
+                "Модель с названием " + name + " не существует");
     }
 
     @Override
@@ -127,28 +130,27 @@ public class Car implements Vehicle {
 
         if (price < 0) {
             throw new ModelPriceOutOfBoundsException(
-                    "Цена не может быть отрицательной"
-            );
+                    "Цена не может быть отрицательной");
         }
 
-        Model model = findModel(name);
-
-        if (model == null) {
-            throw new NoSuchModelNameException(
-                    "Модель с названием " + name + " не существует"
-            );
+        for (Model model : _models) {
+            if (model.getName().equals(name)) {
+                model.setPrice(price);
+                return;
+            }
         }
 
-        model.setPrice(price);
+        throw new NoSuchModelNameException(
+                "Модель с названием " + name + " не существует");
     }
 
     @Override
     public double[] getModelPrices() {
 
-        double[] prices = new double[models.length];
+        double[] prices = new double[_models.length];
 
-        for (int i = 0; i < models.length; i++) {
-            prices[i] = models[i].getPrice();
+        for (int i = 0; i < _models.length; i++) {
+            prices[i] = _models[i].getPrice();
         }
 
         return prices;
@@ -160,19 +162,16 @@ public class Car implements Vehicle {
 
         if (price < 0) {
             throw new ModelPriceOutOfBoundsException(
-                    "Цена модели не может быть отрицательной"
-            );
+                    "Цена модели не может быть отрицательной");
         }
 
-        if (findModel(name) != null) {
+        if (isModelExist(name)) {
             throw new DuplicateModelNameException(
-                    "Модель с названием " + name + " уже существует"
-            );
+                    "Модель с названием " + name + " уже существует");
         }
 
-        models = Arrays.copyOf(models, models.length + 1);
-
-        models[models.length - 1] = new Model(name, price);
+        _models = Arrays.copyOf(_models, _models.length + 1);
+        _models[_models.length - 1] = new Model(name, price);
     }
 
     @Override
@@ -181,52 +180,45 @@ public class Car implements Vehicle {
 
         int index = -1;
 
-        for (int i = 0; i < models.length; i++) {
-
-            if (models[i].getName().equals(name)) {
+        for (int i = 0; i < _models.length; i++) {
+            if (_models[i].getName().equals(name)) {
                 index = i;
                 break;
             }
         }
 
         if (index == -1) {
-            throw new NoSuchModelNameException("Модель с названием " + name + " не существует");
+            throw new NoSuchModelNameException(
+                    "Модель с названием " + name + " не существует");
         }
 
-        Model[] newModels = Arrays.copyOf(models, models.length - 1);
-        if (index < models.length - 1) {
-
-            System.arraycopy(
-                    models, 
-                    index + 1, 
-                    newModels,
-                    index, 
-                    models.length - index - 1
-            );
+        if (index < _models.length - 1) {
+            System.arraycopy(_models, index + 1, _models, index, _models.length - (index + 1));
         }
 
-        models = newModels;
+        _models = Arrays.copyOf(_models, _models.length - 1);
     }
 
     @Override
     public int getSize() {
-        return models.length;
+        return _models.length;
     }
 
     @Override
     public String toString() {
 
-        StringBuffer buffer = new StringBuffer();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Car{mark='").append(_brand).append("', size=").append(_models.length).append(", models=[");
 
-        buffer.append("Автомобиль \"").append(brand).append("\"");
-        buffer.append(", моделей: ").append(models.length).append("\n");
-
-        for (Model model : models) {
-            buffer.append("Модель: ").append(model.getName());
-            buffer.append(", цена: ").append(model.getPrice()).append("\n");
+        for (int i = 0; i < _models.length; i++) {
+            if (i != 0) {
+                sb.append(", ");
+            }
+            sb.append("{name='").append(_models[i].getName()).append("', price=").append(_models[i].getPrice()).append("}");
         }
+        sb.append("]}");
 
-        return buffer.toString();
+        return sb.toString();
     }
 
     @Override
@@ -242,21 +234,21 @@ public class Car implements Vehicle {
 
         Car other = (Car) obj;
 
-        if (!brand.equals(other.brand)) {
+        if (!_brand.equals(other._brand)) {
             return false;
         }
 
-        if (models.length != other.models.length) {
+        if (_models.length != other._models.length) {
             return false;
         }
 
-        for (int i = 0; i < models.length; i++) {
+        for (int i = 0; i < _models.length; i++) {
 
-            if (!models[i].getName().equals(other.models[i].getName())) {
+            if (!_models[i].getName().equals(other._models[i].getName())) {
                 return false;
             }
 
-            if (Double.compare(models[i].getPrice(), other.models[i].getPrice()) != 0) {
+            if (Double.compare(_models[i].getPrice(), other._models[i].getPrice()) != 0) {
                 return false;
             }
         }
@@ -267,9 +259,9 @@ public class Car implements Vehicle {
     @Override
     public int hashCode() {
 
-        int result = brand.hashCode();
+        int result = _brand.hashCode();
 
-        for (Model model : models) {
+        for (Model model : _models) {
             result = 31 * result + model.getName().hashCode();
             result = 31 * result + Double.hashCode(model.getPrice());
         }
@@ -283,10 +275,10 @@ public class Car implements Vehicle {
         try {
             Car copy = (Car) super.clone();
 
-            copy.models = new Model[models.length];
+            copy._models = new Model[_models.length];
 
-            for (int i = 0; i < models.length; i++) {
-                copy.models[i] = new Model(models[i].getName(), models[i].getPrice());
+            for (int i = 0; i < _models.length; i++) {
+                copy._models[i] = new Model(_models[i].getName(), _models[i].getPrice());
             }
 
             return copy;
