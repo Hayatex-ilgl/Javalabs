@@ -13,8 +13,6 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.Reader;
 import java.io.Writer;
-import java.util.Arrays;
-import java.util.Objects;
 
 public class VehicleUtils {
 
@@ -125,8 +123,6 @@ public class VehicleUtils {
 
         PrintWriter writer = new PrintWriter(out);
 
-        // первым делом записываем тип транспортного средства,
-        // чтобы при чтении его не надо было вводить отдельно
         writer.println(vehicle.getClass().getSimpleName());
 
         writer.println(vehicle.getBrand());
@@ -174,8 +170,6 @@ public class VehicleUtils {
         return vehicle;
     }
 
-    // запись объекта в файл целиком: ObjectOutputStream сам сохраняет
-    // и данные, и класс объекта, поэтому при чтении ничего вводить не нужно
     public static void serializeVehicle(Vehicle vehicle, String fileName)
             throws IOException {
 
@@ -194,55 +188,5 @@ public class VehicleUtils {
         in.close();
 
         return vehicle;
-    }
-
-    // общая проверка равенства: марка, названия моделей, цены
-    // (нужна boolean equals(Object) в Car и Motorcycle)
-    public static boolean vehiclesEqual(Vehicle first, Vehicle second) {
-
-        if (!Objects.equals(first.getBrand(), second.getBrand())) {
-            return false;
-        }
-
-        return Arrays.equals(first.getModelNames(), second.getModelNames())
-                && Arrays.equals(first.getModelPrices(), second.getModelPrices());
-    }
-
-    // общий хэш-код, считается из тех же данных, что и vehiclesEqual
-    public static int vehicleHashCode(Vehicle vehicle) {
-
-        int result = Objects.hashCode(vehicle.getBrand());
-
-        String[] names = vehicle.getModelNames();
-        double[] prices = vehicle.getModelPrices();
-
-        for (int i = 0; i < names.length; i++) {
-
-            result = 31 * result + names[i].hashCode();
-
-            long priceBits = Double.doubleToLongBits(prices[i]);
-            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
-        }
-
-        return result;
-    }
-
-    // общая сборка строки для toString через StringBuffer
-    public static String vehicleToString(Vehicle vehicle, String title) {
-
-        StringBuffer buffer = new StringBuffer();
-
-        buffer.append(title).append(" \"").append(vehicle.getBrand()).append("\"");
-        buffer.append(", моделей: ").append(vehicle.getSize()).append("\n");
-
-        String[] names = vehicle.getModelNames();
-        double[] prices = vehicle.getModelPrices();
-
-        for (int i = 0; i < names.length; i++) {
-            buffer.append("Модель: ").append(names[i]);
-            buffer.append(", цена: ").append(prices[i]).append("\n");
-        }
-
-        return buffer.toString();
     }
 }

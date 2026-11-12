@@ -124,8 +124,6 @@ public class VehicleUtils {
 
         PrintWriter writer = new PrintWriter(out);
 
-        // первым делом записываем тип транспортного средства,
-        // чтобы при чтении его не надо было вводить отдельно
         writer.println(vehicle.getClass().getSimpleName());
 
         writer.println(vehicle.getBrand());
@@ -173,8 +171,6 @@ public class VehicleUtils {
         return vehicle;
     }
 
-    // запись объекта в файл целиком: ObjectOutputStream сам сохраняет
-    // и данные, и класс объекта, поэтому при чтении ничего вводить не нужно
     public static void serializeVehicle(Vehicle vehicle, String fileName)
             throws IOException {
 

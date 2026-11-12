@@ -2,7 +2,7 @@ package com.mycompany.lab4;
 import java.io.Serializable;
 import java.util.Arrays;
 
-public class Car implements Vehicle, Cloneable {
+public class Car extends Vehicle implements Cloneable {
 
     private String brand;
     private Model[] models;
@@ -31,8 +31,6 @@ public class Car implements Vehicle, Cloneable {
         this.brand = brand;
     }
     
-    // static, чтобы модель не хранила ссылку на внешний объект:
-    // тогда клонирование и сериализация не тянут лишнее
     private static class Model implements Serializable {
 
         private String name;
@@ -215,33 +213,11 @@ public class Car implements Vehicle, Cloneable {
         return models.length;
     }
 
-    // ==== лабораторная работа №4: методы из класса Object ====
-
-    @Override
-    public boolean equals(Object obj) {
-
-        return obj instanceof Vehicle
-                && VehicleUtils.vehiclesEqual(this, (Vehicle) obj);
-    }
-
-    @Override
-    public int hashCode() {
-
-        return VehicleUtils.vehicleHashCode(this);
-    }
-
-    @Override
-    public String toString() {
-
-        return VehicleUtils.vehicleToString(this, "Автомобиль");
-    }
-
     @Override
     public Object clone() throws CloneNotSupportedException {
 
         Car copy = (Car) super.clone();
 
-        // массив моделей копируем заново, чтобы у клона были свои модели
         copy.models = new Model[models.length];
 
         for (int i = 0; i < models.length; i++) {
@@ -249,5 +225,10 @@ public class Car implements Vehicle, Cloneable {
         }
 
         return copy;
+    }
+
+    @Override
+    public String getTitle() {
+        return "Автомобиль";
     }
 }

@@ -5,7 +5,6 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 
 public class Main {
@@ -135,11 +134,6 @@ public class Main {
             System.out.println("Результат сравнения: " + VehicleUtils.compareVehicles(motorcycle, restoredMotorcycle));
 
             System.out.println();
-
-            // Ввод с клавиатуры убрали: данные больше не вводятся вручную,
-            // объект сразу записывается в файл через сериализацию.
-            // Проверить чтение из System.in можно, запустив программу так:
-            // java -cp bin com.mycompany.lab3.Main < vehicle.txt
 
             System.out.println("ПРОГРАММА ЗАВЕРШЕНА");
 

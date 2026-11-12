@@ -91,9 +91,6 @@ public class Main {
 
             System.out.println("ЗАПИСЬ КЛАССА В ФАЙЛ (СЕРИАЛИЗАЦИЯ)");
 
-            // объект записывается в файл целиком вместе со своим классом,
-            // поэтому при чтении не нужно ничего вводить:
-            // ни тип, ни марку, ни список моделей
             VehicleUtils.serializeVehicle(car, "car.ser");
 
             VehicleUtils.serializeVehicle(motorcycle, "motorcycle.ser");

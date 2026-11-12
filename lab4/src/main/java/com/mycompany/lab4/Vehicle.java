@@ -1,30 +1,90 @@
 package com.mycompany.lab4;
 
 import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Objects;
 
-public interface Vehicle extends Serializable{
-    String getBrand();
+public abstract class Vehicle implements Serializable {
 
-    void setBrand(String brand);
+    public abstract String getBrand();
 
-    void setModelName(String oldName, String newName)
+    public abstract void setBrand(String brand);
+
+    public abstract void setModelName(String oldName, String newName)
             throws NoSuchModelNameException, DuplicateModelNameException;
-    
-    String[] getModelNames();
 
-    double getModelPrice(String name)
+    public abstract String[] getModelNames();
+
+    public abstract double getModelPrice(String name)
             throws NoSuchModelNameException;
 
-    void setModelPrice(String name, double price)
+    public abstract void setModelPrice(String name, double price)
             throws NoSuchModelNameException;
 
-    double[] getModelPrices();
+    public abstract double[] getModelPrices();
 
-    void addModel(String name, double price)
+    public abstract void addModel(String name, double price)
             throws DuplicateModelNameException;
 
-    void removeModel(String name)
+    public abstract void removeModel(String name)
             throws NoSuchModelNameException;
 
-    int getSize();
+    public abstract int getSize();
+
+    public abstract String getTitle();
+
+    @Override
+    public boolean equals(Object obj) {
+
+        if (!(obj instanceof Vehicle)) {
+            return false;
+        }
+
+        Vehicle other = (Vehicle) obj;
+
+        if (!Objects.equals(getBrand(), other.getBrand())) {
+            return false;
+        }
+
+        return Arrays.equals(getModelNames(), other.getModelNames())
+                && Arrays.equals(getModelPrices(), other.getModelPrices());
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = Objects.hashCode(getBrand());
+
+        String[] names = getModelNames();
+        double[] prices = getModelPrices();
+
+        for (int i = 0; i < names.length; i++) {
+
+            result = 31 * result + names[i].hashCode();
+
+            long priceBits = Double.doubleToLongBits(prices[i]);
+            result = 31 * result + (int) (priceBits ^ (priceBits >>> 32));
+        }
+
+        return result;
+    }
+
+    @Override
+    public String toString() {
+
+        StringBuffer buffer = new StringBuffer();
+
+        buffer.append(getTitle()).append(" \"").append(getBrand()).append("\"");
+        buffer.append(", моделей: ").append(getSize()).append("\n");
+
+        String[] names = getModelNames();
+        double[] prices = getModelPrices();
+
+        for (int i = 0; i < names.length; i++) {
+            buffer.append("Модель: ").append(names[i]);
+            buffer.append(", цена: ").append(prices[i]).append("\n");
+        }
+
+        return buffer.toString();
+    }
 }
