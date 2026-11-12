@@ -1,0 +1,17 @@
+# скомпилированные классы и сборка maven
+*.class
+target/
+bin/
+
+# файлы, которые создают программы при запуске
+*.ser
+*.dat
+vehicle.txt
+motorcycle.txt
+car.bin
+
+# настройки IDE
+.idea/
+.vscode/
+*.iml
+nbproject/
