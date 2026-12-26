@@ -117,7 +117,7 @@ public class MatrixClient extends JFrame {
             return null;
         }
 
-        if (!value.matches("[+-]?\\d+")) {
+        if (!value.matches("\\d+")) {
             showInputError(fieldName + ": введите целое число");
             return null;
         }
@@ -127,11 +127,6 @@ public class MatrixClient extends JFrame {
             number = Integer.parseInt(value);
         } catch (NumberFormatException e) {
             showInputError(fieldName + ": число слишком большое");
-            return null;
-        }
-
-        if (number < 0) {
-            showInputError(fieldName + ": отрицательное значение недопустимо");
             return null;
         }
 
